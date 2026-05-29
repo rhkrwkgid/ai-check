@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 리터러시 자가 진단 | WFA 9회차</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f5f4f1;--bg3:#eeedea;
+  --text:#1a1a18;--text2:#5f5e5a;--text3:#888780;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
+  --blue:#378ADD;--blue-bg:#E6F1FB;--blue-text:#0C447C;
+  --green:#1D9E75;--green-bg:#E1F5EE;--green-text:#085041;
+  --purple:#534AB7;--purple-bg:#EEEDFE;--purple-text:#3C3489;
+  --orange:#D85A30;--orange-bg:#FAECE7;--orange-text:#4A1B0C;
+  --radius:10px;--radius-lg:14px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1a;--bg2:#252523;--bg3:#2e2e2b;
+    --text:#f0ede8;--text2:#a8a49e;--text3:#6e6b65;
+    --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);
+    --blue-bg:#0c2a4a;--blue-text:#85B7EB;
+    --green-bg:#04342C;--green-text:#5DCAA5;
+    --purple-bg:#26215C;--purple-text:#AFA9EC;
+    --orange-bg:#4A1B0C;--orange-text:#F0997B;
+  }
+}
+body{
+  font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;display:flex;align-items:flex-start;
+  justify-content:center;padding:2.5rem 1.25rem 4rem;
+}
+#app{width:100%;max-width:560px}
+.screen{display:none}
+.screen.active{display:block;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* intro */
+.badge{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;
+  margin-bottom:.75rem;background:var(--blue-bg);color:var(--blue-text);
+  border:1px solid var(--border)}
+h1{font-size:22px;font-weight:500;color:var(--text);margin-bottom:.5rem}
+.desc{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:1.5rem}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.5rem}
+.info-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:12px 14px}
+.info-label{font-size:11px;color:var(--text3);margin-bottom:4px}
+.info-val{font-size:14px;font-weight:500;color:var(--text)}
+.start-btn{width:100%;padding:14px;font-size:15px;font-weight:500;
+  background:var(--text);color:var(--bg);border:none;border-radius:var(--radius);
+  cursor:pointer;transition:opacity .15s}
+.start-btn:hover{opacity:.85}
+
+/* quiz */
+.prog-bar{height:3px;background:var(--border);border-radius:2px;margin-bottom:2rem;overflow:hidden}
+.prog-fill{height:100%;background:var(--text);border-radius:2px;transition:width .4s}
+.q-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.q-num{font-size:12px;color:var(--text3)}
+.q-area{font-size:11px;color:var(--text2);background:var(--bg2);
+  border:1px solid var(--border);border-radius:20px;padding:3px 10px}
+.q-text{font-size:16px;font-weight:500;color:var(--text);line-height:1.55;margin-bottom:1.25rem}
+.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:1.5rem}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;
+  border:1px solid var(--border);border-radius:var(--radius);
+  cursor:pointer;transition:all .15s;background:var(--bg);text-align:left;width:100%}
+.opt:hover{border-color:var(--border2);background:var(--bg2)}
+.opt.sel{border-color:var(--blue);background:var(--blue-bg)}
+.opt .sc{font-size:11px;font-weight:500;min-width:22px;color:var(--text3);padding-top:2px}
+.opt.sel .sc{color:var(--blue-text)}
+.opt .lb{font-size:14px;color:var(--text);line-height:1.5}
+.nav{display:flex;justify-content:space-between;align-items:center}
+.nav-btn{font-size:13px;padding:8px 20px;background:var(--bg);color:var(--text);
+  border:1px solid var(--border2);border-radius:var(--radius);cursor:pointer;transition:all .15s}
+.nav-btn:hover{background:var(--bg2)}
+.nav-btn:disabled{opacity:.35;cursor:not-allowed}
+.counter{font-size:12px;color:var(--text3)}
+
+/* result */
+.lv-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:1.75rem;margin-bottom:1.5rem;text-align:center}
+.lv-emoji{font-size:36px;margin-bottom:.5rem}
+.lv-name{font-size:24px;font-weight:500;color:var(--text);margin-bottom:.25rem}
+.lv-sub{font-size:14px;color:var(--text2);margin-bottom:1rem}
+.score-row{display:flex;align-items:baseline;justify-content:center;gap:4px}
+.score-big{font-size:42px;font-weight:500;color:var(--text)}
+.score-max{font-size:14px;color:var(--text3)}
+.areas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem}
+.area-card{background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--radius);padding:12px 14px}
+.area-label{font-size:12px;color:var(--text2);margin-bottom:6px}
+.area-bar-bg{height:4px;background:var(--border);border-radius:2px;margin-bottom:5px;overflow:hidden}
+.area-bar{height:4px;border-radius:2px;transition:width .8s .2s}
+.area-score{font-size:11px;color:var(--text3)}
+.msg-box{border-left:3px solid var(--border2);padding:.875rem 1.125rem;
+  margin-bottom:1.5rem;font-size:14px;color:var(--text2);line-height:1.7;
+  background:var(--bg2);border-radius:0 var(--radius) var(--radius) 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn-primary{flex:1;padding:12px 16px;font-size:14px;font-weight:500;
+  background:var(--text);color:var(--bg);border:none;border-radius:var(--radius);
+  cursor:pointer;transition:opacity .15s}
+.btn-primary:hover{opacity:.85}
+.btn-secondary{padding:12px 16px;font-size:14px;background:var(--bg);color:var(--text);
+  border:1px solid var(--border2);border-radius:var(--radius);cursor:pointer;transition:all .15s}
+.btn-secondary:hover{background:var(--bg2)}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- 인트로 -->
+<div class="screen active" id="s-intro">
+  <div style="margin-bottom:2rem">
+    <span class="badge">WFA 9회차 | 수업 전 진단</span>
+    <h1>나의 AI 리터러시 수준은?</h1>
+    <p class="desc">오늘 n8n 자동화 수업 전, 내 현재 수준을 확인하고<br>수업에서 집중할 포인트를 파악해 보세요.</p>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-label">문항 수</div><div class="info-val">12문항</div></div>
+      <div class="info-card"><div class="info-label">소요 시간</div><div class="info-val">약 3분</div></div>
+      <div class="info-card"><div class="info-label">진단 영역</div><div class="info-val">4개 영역</div></div>
+      <div class="info-card"><div class="info-label">결과</div><div class="info-val">5단계 레벨</div></div>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">진단 시작하기</button>
+  </div>
+</div>
+
+<!-- 퀴즈 -->
+<div class="screen" id="s-quiz">
+  <div class="prog-bar"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+  <div class="q-meta">
+    <span class="q-num" id="qnum">1 / 12</span>
+    <span class="q-area" id="qarea"></span>
+  </div>
+  <div class="q-text" id="qtext"></div>
+  <div class="opts" id="opts"></div>
+  <div class="nav">
+    <button class="nav-btn" id="prev" onclick="move(-1)">이전</button>
+    <span class="counter" id="counter">0 / 12 완료</span>
+    <button class="nav-btn" id="next" onclick="move(1)">다음</button>
+  </div>
+</div>
+
+<!-- 결과 -->
+<div class="screen" id="s-result">
+  <div class="lv-card">
+    <div class="lv-emoji" id="lv-emoji"></div>
+    <div class="lv-name" id="lv-name"></div>
+    <div class="lv-sub" id="lv-sub"></div>
+    <div class="score-row">
+      <span class="score-big" id="total-score"></span>
+      <span class="score-max">/ 36점</span>
+    </div>
+  </div>
+  <div class="areas" id="areas"></div>
+  <div class="msg-box" id="msg-box"></div>
+  <div class="actions">
+    <button class="btn-primary" onclick="goAI()">AI에게 맞춤 학습 로드맵 받기 ↗</button>
+    <button class="btn-secondary" onclick="restart()">다시 진단</button>
+  </div>
+</div>
+
+</div>
+<script>
+const Qs=[
+  {area:"기초 이해",text:"생성형 AI(ChatGPT, Gemini, Claude)가 답변을 만들어내는 방식을 어떻게 이해하고 있나요?",opts:["전혀 모른다","대략 학습된 데이터로 예측한다는 것은 안다","LLM이 확률 기반으로 다음 토큰을 예측한다는 것을 안다","LLM 원리와 환각(Hallucination) 한계까지 설명할 수 있다"]},
+  {area:"기초 이해",text:"n8n 같은 자동화 툴에서 Trigger와 Action의 차이를 설명할 수 있나요?",opts:["자동화 툴 자체를 처음 들어봤다","들어봤지만 차이를 설명하기 어렵다","Trigger=조건, Action=실행이라는 개념은 안다","Trigger 종류(Cron/Webhook/폼 등)와 노드 연결 구조를 설명할 수 있다"]},
+  {area:"기초 이해",text:"API와 JSON이 무엇인지 알고 있나요?",opts:["처음 들어보는 단어다","단어는 알지만 설명하기 어렵다","API=서비스 연결 통로, JSON=데이터 형식이라고 설명할 수 있다","실습에서 API Key를 발급받아 써본 적 있다"]},
+  {area:"도구 활용",text:"ChatGPT / Gemini / Claude 등 AI 도구를 학교 과제나 공부에 얼마나 활용하나요?",opts:["거의 안 쓴다","가끔 단순 검색 대용으로 쓴다","보고서 초안 작성, 요약, 번역 등 다양하게 쓴다","용도에 따라 여러 AI 도구를 골라 쓰고 결과를 검증한다"]},
+  {area:"도구 활용",text:"구글 서비스(폼, 시트, 드라이브)를 자동화 목적으로 연결해본 적 있나요?",opts:["구글 폼만 써봤다","폼 결과가 시트에 자동 저장되는 것은 알고 있다","폼→시트→이메일 자동 알림 정도는 설정해봤다","n8n 등 외부 툴과 구글 서비스를 OAuth로 연결해봤다"]},
+  {area:"도구 활용",text:"반복적인 작업을 자동화하거나 줄이기 위해 어떤 시도를 해봤나요?",opts:["특별한 시도를 해본 적 없다","엑셀 함수나 단축키 정도는 써본다","Zapier, Make, n8n 같은 자동화 툴을 들어봤거나 써봤다","자동화 워크플로우를 직접 설계해서 실무에 적용해봤다"]},
+  {area:"프롬프트 역량",text:"AI에게 원하는 결과를 얻기 위해 프롬프트를 어떻게 작성하나요?",opts:["그냥 질문을 있는 그대로 입력한다","조금 더 구체적으로 쓰려고 노력한다","역할·조건·출력형식을 지정해서 프롬프트를 구성한다","시스템 프롬프트와 유저 메시지를 분리해 설계할 수 있다"]},
+  {area:"프롬프트 역량",text:"n8n에서 {{ $json.title }} 같은 표현식을 보면 어떤 느낌인가요?",opts:["무슨 뜻인지 전혀 모르겠다","코드 같은 건데 겁부터 난다","앞 노드 데이터를 참조하는 표현식이라는 건 안다","표현식을 직접 쓰거나 수정해서 원하는 데이터를 꺼낼 수 있다"]},
+  {area:"프롬프트 역량",text:"AI에게 'n8n 워크플로우 JSON 코드를 만들어줘'라고 요청하는 것이 어떻게 느껴지나요?",opts:["그런 요청이 가능한지 몰랐다","가능할 것 같지만 어떻게 써야 할지 모르겠다","프롬프트 템플릿을 보면 따라 할 수 있을 것 같다","조건을 구체적으로 명시해서 원하는 코드를 뽑을 수 있다"]},
+  {area:"비판·윤리 의식",text:"AI가 생성한 정보를 그대로 사용하는 것에 대해 어떻게 생각하나요?",opts:["별로 생각해본 적 없다","틀릴 수도 있다는 건 알지만 크게 신경 쓰지 않는다","중요한 내용은 출처를 확인하고 사용한다","AI 출력의 한계를 인지하고 비판적으로 검토한 후 활용한다"]},
+  {area:"비판·윤리 의식",text:"자동화 봇이 오작동하거나 API 할당량이 초과됐을 때 어떤 문제가 생길 수 있는지 생각해봤나요?",opts:["생각해본 적 없다","오류가 나면 그냥 다시 실행하면 된다고 생각했다","예외 상황에 대한 대비가 필요하다는 건 안다","에러 핸들링과 알림 설정까지 고려해서 설계할 수 있다"]},
+  {area:"비판·윤리 의식",text:"AI와 자동화 기술이 내 전공·취업에 어떤 영향을 미칠지 생각해본 적 있나요?",opts:["크게 관련 없다고 생각한다","막연하게 중요할 것 같다는 생각만 한다","내 직무에서 자동화될 부분과 아닌 부분을 어느 정도 구분할 수 있다","AI 시대 내 커리어 전략을 구체적으로 설계해본 적 있다"]}
+];
+const Levels=[
+  {max:9,emoji:"🌱",name:"AI 입문자",color:"#888780",sub:"오늘이 AI와의 첫 만남",msg:"걱정 마세요. 오늘 수업은 코딩 지식 없이도 진행됩니다. '봇이 뭔지 몰라도 오늘 만들 수 있다'는 마음으로 시작하세요. 수업 후 이 진단을 다시 해보면 확실히 달라진 걸 느낄 거예요."},
+  {max:18,emoji:"🔍",name:"AI 탐색자",color:"#378ADD",sub:"개념은 알지만 아직 손이 안 움직이는 단계",msg:"들어본 것과 써본 것의 갭이 있는 단계예요. 오늘 실습에서 '첫 번째 작동하는 봇'을 완성하면 그 갭이 확 줄어듭니다. 표현식과 노드 연결에 집중해서 들어보세요."},
+  {max:24,emoji:"⚙️",name:"AI 활용자",color:"#1D9E75",sub:"쓸 줄 알지만 자동화는 아직 낯선 단계",msg:"도구 활용은 되는데 자동화 설계가 부족한 단계예요. 오늘 Trigger→Action→Flow 구조를 제대로 이해하면 업무에 바로 적용 가능한 수준이 됩니다. 심화 미션(IF 필터 추가)까지 도전해보세요."},
+  {max:30,emoji:"🚀",name:"AI 실무자",color:"#534AB7",sub:"자동화 개념과 도구를 함께 쓸 수 있는 단계",msg:"이미 꽤 높은 수준이에요. 오늘 수업에서는 n8n 표현식 고도화와 예외 처리 설계에 집중하세요. 수업 후에는 오늘 만든 봇을 실제 학교 생활에 연결해 자신만의 자동화 포트폴리오로 발전시켜 보세요."},
+  {max:36,emoji:"🏆",name:"AI 리더",color:"#D85A30",sub:"AI와 자동화를 전략적으로 설계하는 단계",msg:"오늘 수업이 복습처럼 느껴질 수도 있어요. 대신 주변 동료를 도와주는 역할로 참여하거나, 더 복잡한 멀티채널 자동화(슬랙·노션·캘린더 연동)를 직접 설계해보는 챌린지를 해보세요."}
+];
+const Areas=["기초 이해","도구 활용","프롬프트 역량","비판·윤리 의식"];
+const AreaColors=["#378ADD","#1D9E75","#534AB7","#D85A30"];
+
+let cur=0,answers=Array(12).fill(-1);
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startQuiz(){cur=0;answers=Array(12).fill(-1);render();show('s-quiz');}
+
+function render(){
+  const q=Qs[cur];
+  document.getElementById('qnum').textContent=(cur+1)+' / 12';
+  document.getElementById('qarea').textContent=q.area;
+  document.getElementById('qtext').textContent=q.text;
+  document.getElementById('prog').style.width=Math.round((cur+1)/12*100)+'%';
+  const done=answers.filter(a=>a>=0).length;
+  document.getElementById('counter').textContent=done+' / 12 완료';
+  document.getElementById('prev').disabled=cur===0;
+  const next=document.getElementById('next');
+  if(cur===11){next.textContent='결과 보기';next.disabled=answers[cur]<0;}
+  else{next.textContent='다음';next.disabled=false;}
+  const optsEl=document.getElementById('opts');
+  optsEl.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='opt'+(answers[cur]===i?' sel':'');
+    b.innerHTML='<span class="sc">'+i+'점</span><span class="lb">'+o+'</span>';
+    b.onclick=()=>{answers[cur]=i;render();};
+    optsEl.appendChild(b);
+  });
+}
+
+function move(dir){
+  if(dir===1&&cur===11){showResult();return;}
+  cur=Math.max(0,Math.min(11,cur+dir));
+  render();
+}
+
+function showResult(){
+  show('s-result');
+  const total=answers.reduce((s,v)=>s+(v<0?0:v),0);
+  const lv=Levels.find(l=>total<=l.max)||Levels[Levels.length-1];
+  document.getElementById('lv-emoji').textContent=lv.emoji;
+  document.getElementById('lv-name').textContent=lv.name;
+  document.getElementById('lv-sub').textContent=lv.sub;
+  document.getElementById('total-score').textContent=total;
+  document.getElementById('msg-box').textContent=lv.msg;
+  const areasEl=document.getElementById('areas');
+  areasEl.innerHTML='';
+  Areas.forEach((a,ai)=>{
+    const idxs=Qs.map((q,i)=>q.area===a?i:-1).filter(i=>i>=0);
+    const sum=idxs.reduce((s,i)=>s+(answers[i]<0?0:answers[i]),0);
+    const pct=Math.round(sum/(idxs.length*3)*100);
+    const card=document.createElement('div');
+    card.className='area-card';
+    card.innerHTML='<div class="area-label">'+a+'</div>'
+      +'<div class="area-bar-bg"><div class="area-bar" style="width:0%;background:'+AreaColors[ai]+'" id="bar'+ai+'"></div></div>'
+      +'<div class="area-score">'+sum+' / '+(idxs.length*3)+'점 ('+pct+'%)</div>';
+    areasEl.appendChild(card);
+    setTimeout(()=>{const el=document.getElementById('bar'+ai);if(el)el.style.width=pct+'%';},100);
+  });
+}
+
+function getResultText(){
+  const total=answers.reduce((s,v)=>s+(v<0?0:v),0);
+  const lv=Levels.find(l=>total<=l.max)||Levels[Levels.length-1];
+  const detail=Areas.map((a,ai)=>{
+    const idxs=Qs.map((q,i)=>q.area===a?i:-1).filter(i=>i>=0);
+    const sum=idxs.reduce((s,i)=>s+(answers[i]<0?0:answers[i]),0);
+    return a+' '+sum+'/'+(idxs.length*3)+'점';
+  }).join(', ');
+  return 'AI 리터러시 진단 결과: '+lv.name+' ('+total+'/36점). 영역별: '+detail+'. 나는 오늘 n8n 자동화 수업(RSS 공지 크롤링 봇 만들기)을 수강할 대학생이에요. 이 결과를 바탕으로 오늘 수업에서 집중할 포인트와 수업 후 3개월 학습 로드맵을 구체적으로 제안해줘.';
+}
+
+function goAI(){
+  const text=getResultText();
+  const url='https://claude.ai/new?q='+encodeURIComponent(text);
+  window.open(url,'_blank');
+}
+
+function restart(){cur=0;answers=Array(12).fill(-1);startQuiz();}
+</script>
+</body>
+</html>
